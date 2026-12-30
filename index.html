@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Futebol em dados | Demonstração</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f3;
+      color: #162f2c;
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    main,
+    header div {
+      max-width: 1200px;
+      margin: auto;
+      padding: 24px;
+    }
+    header {
+      background: #0b3730;
+      color: white;
+      border-bottom: 4px solid #adf07f;
+    }
+    header div {
+      padding-block: 30px;
+    }
+    header strong {
+      color: #bdff98;
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+    h1 {
+      font-size: clamp(25px, 5vw, 40px);
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin: 9px 0;
+    }
+    p {
+      margin: 6px 0;
+      line-height: 1.55;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.4fr 1.3fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 0;
+    }
+    input,
+    select,
+    button {
+      border: 1px solid #cdd9d5;
+      border-radius: 8px;
+      color: inherit;
+      background: white;
+      padding: 11px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      width: 100%;
+      margin-top: 5px;
+      min-height: 44px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #count {
+      font-size: 14px;
+      margin: 21px 0 12px;
+      font-weight: 600;
+    }
+    .wrap {
+      overflow: auto;
+      background: white;
+      border: 1px solid #dfe5e0;
+      border-radius: 13px;
+      max-height: 57vh;
+    }
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: right;
+      border-bottom: 1px solid #e9eee9;
+      padding: 12px 11px;
+    }
+    th {
+      background: #e1ece6;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    td:nth-child(-n + 4),
+    th:nth-child(-n + 4) {
+      text-align: left;
+    }
+    td:first-child {
+      font-weight: 650;
+      white-space: normal;
+      min-width: 150px;
+    }
+    th button {
+      font-size: 13px;
+      background: none;
+      padding: 0;
+      margin: 0;
+      text-align: inherit;
+      border: 0;
+      min-height: 22px;
+    }
+    th[aria-sort] {
+      background: #bde9c6;
+    }
+    tbody tr:hover {
+      background: #f0f9ec;
+    }
+    small {
+      display: block;
+      margin-top: 16px;
+      color: #43615b;
+      line-height: 1.55;
+    }
+    #empty {
+      padding: 26px;
+      text-align: center;
+    }
+    button:hover {
+      color: #176a43;
+    }
+    @media (max-width: 720px) {
+      form {
+        grid-template-columns: 1fr 1fr;
+      }
+      label:first-child {
+        grid-column: span 2;
+      }
+      main,
+      header div {
+        padding: 18px 14px;
+      }
+      td,
+      th {
+        padding: 11px 8px;
+      }
+      td:first-child {
+        min-width: 118px;
+        max-width: 160px;
+      }
+      td:first-child,
+      th:first-child {
+        position: sticky;
+        left: 0;
+        box-shadow: 2px 0 4px #173e2e09;
+      }
+      td:first-child {
+        background: white;
+      }
+      th:first-child {
+        z-index: 3;
+      }
+    }
+    td:nth-child(9) {
+      font-weight: 700;
+      color: #126145;
+    }
+    td:last-child {
+      color: #546c65;
+    }
+    #count {
+      white-space: pre-wrap;
+    }
+    #min {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+      accent-color: #126145;
+    }
+    .limit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      font-weight: 500;
+      font-size: 14px;
+    }
+  </style>
+  <header>
+    <div>
+      <strong>FUTEBOL EM DADOS · DEMONSTRAÇÃO FICTÍCIA</strong>
+      <h1>Jogadores das Séries A e B</h1>
+      <p>104 jogadores · 8 clubes · 24 partidas simuladas</p>
+    </div>
+  </header>
+  <main>
+    <form id="filters">
+      <label
+        >Jogador<input
+          type="search"
+          id="q"
+          placeholder="Ex. Caio Nobre"
+          autocomplete="off" /></label
+      ><label
+        >Divisão<select id="league">
+          <option value="">Todas</option>
+          <option>Série A</option>
+          <option>Série B</option>
+        </select></label
+      ><label>Clube<select id="club"></select></label
+      ><label
+        >Posição<select id="pos">
+          <option value="">Todas</option>
+          <option>Goleiro</option>
+          <option>Defensor</option>
+          <option>Meio-campista</option>
+          <option>Atacante</option>
+        </select></label
+      ><button type="reset">Limpar</button>
+    </form>
+    <label class="limit"
+      ><input type="checkbox" id="min" form="filters" />Pelo menos 270 minutos
+      pelo clube</label
+    >
+    <div id="count" role="status"></div>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr id="heads"></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" hidden>
+        Nenhum jogador encontrado. Tenta outro nome ou limpa os filtros.
+      </div>
+    </div>
+    <small
+      ><b>G+A/90</b> indica quantos gols e assistências o jogador soma a cada 90
+      minutos em campo. Poucos minutos podem inflar essa taxa. Compare atletas
+      com tempo de jogo semelhante.</small
+    >
+    <small
+      >Uma linha por atleta e clube. Busque Caio Nobre para ver uma
+      transferência ou Ravi Nobre para encontrar dois homônimos. Os dados foram
+      gerados em Python.</small
+    >
+  </main>
+  <script>
+    const data = [["Ravi Nobre", "Vale Azul", "Série A", "Goleiro", 6, 540, 0, 0, 0.0, 1], ["Bruno Nobre", "Vale Azul", "Série A", "Defensor", 6, 540, 0, 2, 0.33, 2], ["Luís Nobre", "Vale Azul", "Série A", "Defensor", 6, 540, 0, 1, 0.17, 3], ["Iuri Nobre", "Vale Azul", "Série A", "Defensor", 6, 540, 1, 0, 0.17, 4], ["César Nobre", "Vale Azul", "Série A", "Defensor", 6, 540, 0, 0, 0.0, 5], ["Léo Nobre", "Vale Azul", "Série A", "Meio-campista", 6, 540, 1, 0, 0.17, 6], ["Daniel Nobre", "Vale Azul", "Série A", "Meio-campista", 6, 540, 0, 0, 0.0, 7], ["André Nobre", "Vale Azul", "Série A", "Meio-campista", 6, 540, 0, 0, 0.0, 8], ["Caio Nobre", "Atlético das Dunas", "Série B", "Atacante", 3, 270, 2, 1, 1.0, 9], ["Caio Nobre", "Vale Azul", "Série A", "Atacante", 3, 270, 1, 1, 0.67, 9], ["Érico Nobre", "Vale Azul", "Série A", "Atacante", 6, 360, 1, 0, 0.25, 10], ["Raul Nobre", "Vale Azul", "Série A", "Atacante", 6, 360, 0, 0, 0.0, 11], ["Murilo Nobre", "Vale Azul", "Série A", "Atacante", 6, 180, 0, 0, 0.0, 12], ["Vítor Nobre", "Vale Azul", "Série A", "Atacante", 6, 180, 1, 0, 0.5, 13], ["Ravi Nobre", "Porto do Cedro", "Série A", "Goleiro", 6, 540, 0, 1, 0.17, 14], ["Bruno Prado", "Porto do Cedro", "Série A", "Defensor", 6, 540, 0, 1, 0.17, 15], ["Luís Prado", "Porto do Cedro", "Série A", "Defensor", 6, 540, 0, 0, 0.0, 16], ["Iuri Prado", "Porto do Cedro", "Série A", "Defensor", 6, 540, 0, 0, 0.0, 17], ["César Prado", "Porto do Cedro", "Série A", "Defensor", 6, 540, 0, 1, 0.17, 18], ["Léo Prado", "Porto do Cedro", "Série A", "Meio-campista", 6, 540, 0, 2, 0.33, 19], ["Daniel Prado", "Porto do Cedro", "Série A", "Meio-campista", 6, 540, 1, 1, 0.33, 20], ["André Prado", "Porto do Cedro", "Série A", "Meio-campista", 6, 540, 0, 1, 0.17, 21], ["Caio Prado", "Porto do Cedro", "Série A", "Atacante", 6, 540, 3, 0, 0.5, 22], ["Érico Prado", "Porto do Cedro", "Série A", "Atacante", 6, 360, 0, 0, 0.0, 23], ["Raul Prado", "Porto do Cedro", "Série A", "Atacante", 6, 360, 0, 0, 0.0, 24], ["Murilo Prado", "Porto do Cedro", "Série A", "Atacante", 6, 180, 3, 0, 1.5, 25], ["Vítor Prado", "Porto do Cedro", "Série A", "Atacante", 6, 180, 1, 0, 0.5, 26], ["Ravi Sales", "Serra Dourada FC", "Série A", "Goleiro", 6, 540, 0, 0, 0.0, 27], ["Bruno Sales", "Serra Dourada FC", "Série A", "Defensor", 6, 540, 0, 1, 0.17, 28], ["Luís Sales", "Serra Dourada FC", "Série A", "Defensor", 6, 540, 0, 1, 0.17, 29], ["Iuri Sales", "Serra Dourada FC", "Série A", "Defensor", 6, 540, 0, 0, 0.0, 30], ["César Sales", "Serra Dourada FC", "Série A", "Defensor", 6, 540, 0, 2, 0.33, 31], ["Léo Sales", "Serra Dourada FC", "Série A", "Meio-campista", 6, 540, 2, 0, 0.33, 32], ["Daniel Sales", "Serra Dourada FC", "Série A", "Meio-campista", 6, 540, 1, 1, 0.33, 33], ["André Sales", "Serra Dourada FC", "Série A", "Meio-campista", 6, 540, 2, 1, 0.5, 34], ["Caio Sales", "Serra Dourada FC", "Série A", "Atacante", 6, 540, 4, 0, 0.67, 35], ["Érico Sales", "Serra Dourada FC", "Série A", "Atacante", 6, 360, 2, 0, 0.5, 36], ["Raul Sales", "Serra Dourada FC", "Série A", "Atacante", 6, 360, 0, 0, 0.0, 37], ["Murilo Sales", "Serra Dourada FC", "Série A", "Atacante", 6, 180, 2, 2, 2.0, 38], ["Vítor Sales", "Serra Dourada FC", "Série A", "Atacante", 6, 180, 0, 2, 1.0, 39], ["Ravi Rocha", "União das Araucárias", "Série A", "Goleiro", 6, 540, 0, 1, 0.17, 40], ["Bruno Rocha", "União das Araucárias", "Série A", "Defensor", 6, 540, 3, 2, 0.83, 41], ["Luís Rocha", "União das Araucárias", "Série A", "Defensor", 6, 540, 0, 1, 0.17, 42], ["Iuri Rocha", "União das Araucárias", "Série A", "Defensor", 6, 540, 0, 1, 0.17, 43], ["César Rocha", "União das Araucárias", "Série A", "Defensor", 6, 540, 0, 1, 0.17, 44], ["Léo Rocha", "União das Araucárias", "Série A", "Meio-campista", 6, 540, 1, 0, 0.17, 45], ["Daniel Rocha", "União das Araucárias", "Série A", "Meio-campista", 6, 540, 1, 1, 0.33, 46], ["André Rocha", "União das Araucárias", "Série A", "Meio-campista", 6, 540, 2, 1, 0.5, 47], ["Caio Rocha", "União das Araucárias", "Série A", "Atacante", 6, 540, 5, 0, 0.83, 48], ["Érico Rocha", "União das Araucárias", "Série A", "Atacante", 6, 360, 3, 3, 1.5, 49], ["Raul Rocha", "União das Araucárias", "Série A", "Atacante", 6, 360, 1, 2, 0.75, 50], ["Murilo Rocha", "União das Araucárias", "Série A", "Atacante", 6, 180, 1, 0, 0.5, 51], ["Vítor Rocha", "União das Araucárias", "Série A", "Atacante", 6, 180, 1, 0, 0.5, 52], ["Ravi Soares", "Atlético das Dunas", "Série B", "Goleiro", 6, 540, 0, 0, 0.0, 53], ["Bruno Soares", "Atlético das Dunas", "Série B", "Defensor", 6, 540, 0, 1, 0.17, 54], ["Luís Soares", "Atlético das Dunas", "Série B", "Defensor", 6, 540, 0, 0, 0.0, 55], ["Iuri Soares", "Atlético das Dunas", "Série B", "Defensor", 6, 540, 0, 0, 0.0, 56], ["César Soares", "Atlético das Dunas", "Série B", "Defensor", 6, 540, 0, 2, 0.33, 57], ["Léo Soares", "Atlético das Dunas", "Série B", "Meio-campista", 6, 540, 1, 3, 0.67, 58], ["Daniel Soares", "Atlético das Dunas", "Série B", "Meio-campista", 6, 540, 0, 1, 0.17, 59], ["André Soares", "Atlético das Dunas", "Série B", "Meio-campista", 6, 540, 3, 0, 0.5, 60], ["Caio Soares", "Atlético das Dunas", "Série B", "Atacante", 3, 270, 0, 1, 0.33, 61], ["Caio Soares", "Vale Azul", "Série A", "Atacante", 3, 270, 1, 1, 0.67, 61], ["Érico Soares", "Atlético das Dunas", "Série B", "Atacante", 6, 360, 1, 1, 0.5, 62], ["Raul Soares", "Atlético das Dunas", "Série B", "Atacante", 6, 360, 3, 0, 0.75, 63], ["Murilo Soares", "Atlético das Dunas", "Série B", "Atacante", 6, 180, 1, 0, 0.5, 64], ["Vítor Soares", "Atlético das Dunas", "Série B", "Atacante", 6, 180, 1, 0, 0.5, 65], ["Ravi Reis", "Vila do Farol", "Série B", "Goleiro", 6, 540, 0, 1, 0.17, 66], ["Bruno Reis", "Vila do Farol", "Série B", "Defensor", 6, 540, 1, 2, 0.5, 67], ["Luís Reis", "Vila do Farol", "Série B", "Defensor", 6, 540, 2, 0, 0.33, 68], ["Iuri Reis", "Vila do Farol", "Série B", "Defensor", 6, 540, 1, 1, 0.33, 69], ["César Reis", "Vila do Farol", "Série B", "Defensor", 6, 540, 0, 2, 0.33, 70], ["Léo Reis", "Vila do Farol", "Série B", "Meio-campista", 6, 540, 1, 1, 0.33, 71], ["Daniel Reis", "Vila do Farol", "Série B", "Meio-campista", 6, 540, 1, 2, 0.5, 72], ["André Reis", "Vila do Farol", "Série B", "Meio-campista", 6, 540, 1, 1, 0.33, 73], ["Caio Reis", "Vila do Farol", "Série B", "Atacante", 6, 540, 3, 1, 0.67, 74], ["Érico Reis", "Vila do Farol", "Série B", "Atacante", 6, 360, 1, 0, 0.25, 75], ["Raul Reis", "Vila do Farol", "Série B", "Atacante", 6, 360, 3, 1, 1.0, 76], ["Murilo Reis", "Vila do Farol", "Série B", "Atacante", 6, 180, 0, 0, 0.0, 77], ["Vítor Reis", "Vila do Farol", "Série B", "Atacante", 6, 180, 2, 0, 1.0, 78], ["Ravi Alves", "Estrela da Mata", "Série B", "Goleiro", 6, 540, 0, 0, 0.0, 79], ["Bruno Alves", "Estrela da Mata", "Série B", "Defensor", 6, 540, 0, 0, 0.0, 80], ["Luís Alves", "Estrela da Mata", "Série B", "Defensor", 6, 540, 0, 0, 0.0, 81], ["Iuri Alves", "Estrela da Mata", "Série B", "Defensor", 6, 540, 1, 1, 0.33, 82], ["César Alves", "Estrela da Mata", "Série B", "Defensor", 6, 540, 0, 0, 0.0, 83], ["Léo Alves", "Estrela da Mata", "Série B", "Meio-campista", 6, 540, 0, 0, 0.0, 84], ["Daniel Alves", "Estrela da Mata", "Série B", "Meio-campista", 6, 540, 1, 1, 0.33, 85], ["André Alves", "Estrela da Mata", "Série B", "Meio-campista", 6, 540, 1, 0, 0.17, 86], ["Caio Alves", "Estrela da Mata", "Série B", "Atacante", 6, 540, 3, 2, 0.83, 87], ["Érico Alves", "Estrela da Mata", "Série B", "Atacante", 6, 360, 0, 0, 0.0, 88], ["Raul Alves", "Estrela da Mata", "Série B", "Atacante", 6, 360, 1, 1, 0.5, 89], ["Murilo Alves", "Estrela da Mata", "Série B", "Atacante", 6, 180, 3, 2, 2.5, 90], ["Vítor Alves", "Estrela da Mata", "Série B", "Atacante", 6, 180, 0, 1, 0.5, 91], ["Ravi Luz", "Lagoa Serena", "Série B", "Goleiro", 6, 540, 0, 1, 0.17, 92], ["Bruno Luz", "Lagoa Serena", "Série B", "Defensor", 6, 540, 0, 0, 0.0, 93], ["Luís Luz", "Lagoa Serena", "Série B", "Defensor", 6, 540, 0, 1, 0.17, 94], ["Iuri Luz", "Lagoa Serena", "Série B", "Defensor", 6, 540, 1, 1, 0.33, 95], ["César Luz", "Lagoa Serena", "Série B", "Defensor", 6, 540, 0, 0, 0.0, 96], ["Léo Luz", "Lagoa Serena", "Série B", "Meio-campista", 6, 540, 0, 0, 0.0, 97], ["Daniel Luz", "Lagoa Serena", "Série B", "Meio-campista", 6, 540, 2, 0, 0.33, 98], ["André Luz", "Lagoa Serena", "Série B", "Meio-campista", 6, 540, 2, 3, 0.83, 99], ["Caio Luz", "Lagoa Serena", "Série B", "Atacante", 6, 540, 4, 1, 0.83, 100], ["Érico Luz", "Lagoa Serena", "Série B", "Atacante", 6, 360, 1, 1, 0.5, 101], ["Raul Luz", "Lagoa Serena", "Série B", "Atacante", 6, 360, 1, 0, 0.25, 102], ["Murilo Luz", "Lagoa Serena", "Série B", "Atacante", 6, 180, 0, 0, 0.0, 103], ["Vítor Luz", "Lagoa Serena", "Série B", "Atacante", 6, 180, 2, 0, 1.0, 104]],
+      by = (id) => document.getElementById(id),
+      norm = (s) =>
+        s
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase(),
+      cmp = (a, b) => String(a).localeCompare(String(b), "pt-BR");
+    let sort = 8,
+      dir = -1;
+    const titles = [
+      "Jogador",
+      "Clube",
+      "Divisão",
+      "Posição",
+      "Jogos",
+      "Minutos",
+      "Gols",
+      "Assistências",
+      "G+A/90",
+      "ID",
+    ];
+    titles.forEach((label, i) => {
+      let th = document.createElement("th"),
+        btn = document.createElement("button");
+      btn.onclick = () => {
+        dir = i === sort ? -dir : i < 4 ? 1 : -1;
+        sort = i;
+        render();
+      };
+      th.append(btn);
+      by("heads").append(th);
+    });
+    function clubs() {
+      const c = by("club"),
+        v = c.value;
+      c.replaceChildren(new Option("Todos", ""));
+      [
+        ...new Set(
+          data
+            .filter((r) => !by("league").value || r[2] === by("league").value)
+            .map((r) => r[1]),
+        ),
+      ]
+        .sort(cmp)
+        .forEach((n) => c.add(new Option(n, n)));
+      c.value = v;
+      if (c.selectedIndex < 0) c.selectedIndex = 0;
+    }
+    function render() {
+      let q = norm(by("q").value.trim()),
+        rows = data.filter(
+          (r) =>
+            (!by("min").checked || r[5] >= 270) &&
+            norm(r[0]).includes(q) &&
+            ["club", "league", "pos"].every(
+              (id, i) => !by(id).value || r[i + 1] === by(id).value,
+            ),
+        );
+      rows.sort((a, b) => {
+        let x = a[sort],
+          y = b[sort];
+        if (x == null || y == null) return (x == null) - (y == null);
+        return (
+          dir * (typeof x === "number" ? x - y : cmp(x, y)) ||
+          (sort === 8 ? b[5] - a[5] : 0) ||
+          cmp(a[0], b[0])
+        );
+      });
+      Array.from(by("heads").children).forEach((t, i) => {
+        t.firstChild.textContent =
+          titles[i] + (sort === i ? (dir > 0 ? " ↑" : " ↓") : "");
+        if (i === sort)
+          t.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending");
+        else t.removeAttribute("aria-sort");
+      });
+      by("count").textContent =
+        "Jogadores encontrados · " +
+        new Set(rows.map((r) => r[9])).size +
+        "   |   Registros por clube · " +
+        rows.length;
+      let frag = document.createDocumentFragment();
+      for (let row of rows) {
+        let tr = document.createElement("tr");
+        for (let [i, val] of row.entries()) {
+          let td = document.createElement("td");
+          td.textContent = i === 8 ? val.toFixed(2).replace(".", ",") : val;
+          tr.append(td);
+        }
+        frag.append(tr);
+      }
+      by("rows").replaceChildren(frag);
+      by("empty").hidden = !!rows.length;
+      document.querySelector(".wrap").scrollTop = 0;
+    }
+    by("min").onchange = render;
+    by("filters").onsubmit = (e) => e.preventDefault();
+    by("filters").oninput = (e) => {
+      if (e.target.id === "league") clubs();
+      render();
+    };
+    by("filters").onreset = () =>
+      setTimeout(() => {
+        sort = 8;
+        dir = -1;
+        clubs();
+        render();
+      }, 0);
+    clubs();
+    render();
+  </script>
+</html>

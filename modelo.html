@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Futebol em dados | Demonstração</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f3;
+      color: #162f2c;
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    main,
+    header div {
+      max-width: 1200px;
+      margin: auto;
+      padding: 24px;
+    }
+    header {
+      background: #0b3730;
+      color: white;
+      border-bottom: 4px solid #adf07f;
+    }
+    header div {
+      padding-block: 30px;
+    }
+    header strong {
+      color: #bdff98;
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+    h1 {
+      font-size: clamp(25px, 5vw, 40px);
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin: 9px 0;
+    }
+    p {
+      margin: 6px 0;
+      line-height: 1.55;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.4fr 1.3fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 0;
+    }
+    input,
+    select,
+    button {
+      border: 1px solid #cdd9d5;
+      border-radius: 8px;
+      color: inherit;
+      background: white;
+      padding: 11px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      width: 100%;
+      margin-top: 5px;
+      min-height: 44px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #count {
+      font-size: 14px;
+      margin: 21px 0 12px;
+      font-weight: 600;
+    }
+    .wrap {
+      overflow: auto;
+      background: white;
+      border: 1px solid #dfe5e0;
+      border-radius: 13px;
+      max-height: 57vh;
+    }
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: right;
+      border-bottom: 1px solid #e9eee9;
+      padding: 12px 11px;
+    }
+    th {
+      background: #e1ece6;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    td:nth-child(-n + 4),
+    th:nth-child(-n + 4) {
+      text-align: left;
+    }
+    td:first-child {
+      font-weight: 650;
+      white-space: normal;
+      min-width: 150px;
+    }
+    th button {
+      font-size: 13px;
+      background: none;
+      padding: 0;
+      margin: 0;
+      text-align: inherit;
+      border: 0;
+      min-height: 22px;
+    }
+    th[aria-sort] {
+      background: #bde9c6;
+    }
+    tbody tr:hover {
+      background: #f0f9ec;
+    }
+    small {
+      display: block;
+      margin-top: 16px;
+      color: #43615b;
+      line-height: 1.55;
+    }
+    #empty {
+      padding: 26px;
+      text-align: center;
+    }
+    button:hover {
+      color: #176a43;
+    }
+    @media (max-width: 720px) {
+      form {
+        grid-template-columns: 1fr 1fr;
+      }
+      label:first-child {
+        grid-column: span 2;
+      }
+      main,
+      header div {
+        padding: 18px 14px;
+      }
+      td,
+      th {
+        padding: 11px 8px;
+      }
+      td:first-child {
+        min-width: 118px;
+        max-width: 160px;
+      }
+      td:first-child,
+      th:first-child {
+        position: sticky;
+        left: 0;
+        box-shadow: 2px 0 4px #173e2e09;
+      }
+      td:first-child {
+        background: white;
+      }
+      th:first-child {
+        z-index: 3;
+      }
+    }
+    td:nth-child(9) {
+      font-weight: 700;
+      color: #126145;
+    }
+    td:last-child {
+      color: #546c65;
+    }
+    #count {
+      white-space: pre-wrap;
+    }
+    #min {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+      accent-color: #126145;
+    }
+    .limit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      font-weight: 500;
+      font-size: 14px;
+    }
+  </style>
+  <header>
+    <div>
+      <strong>FUTEBOL EM DADOS · DEMONSTRAÇÃO FICTÍCIA</strong>
+      <h1>Jogadores das Séries A e B</h1>
+      <p>104 jogadores · 8 clubes · 24 partidas simuladas</p>
+    </div>
+  </header>
+  <main>
+    <form id="filters">
+      <label
+        >Jogador<input
+          type="search"
+          id="q"
+          placeholder="Ex. Caio Nobre"
+          autocomplete="off" /></label
+      ><label
+        >Divisão<select id="league">
+          <option value="">Todas</option>
+          <option>Série A</option>
+          <option>Série B</option>
+        </select></label
+      ><label>Clube<select id="club"></select></label
+      ><label
+        >Posição<select id="pos">
+          <option value="">Todas</option>
+          <option>Goleiro</option>
+          <option>Defensor</option>
+          <option>Meio-campista</option>
+          <option>Atacante</option>
+        </select></label
+      ><button type="reset">Limpar</button>
+    </form>
+    <label class="limit"
+      ><input type="checkbox" id="min" form="filters" />Pelo menos 270 minutos
+      pelo clube</label
+    >
+    <div id="count" role="status"></div>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr id="heads"></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" hidden>
+        Nenhum jogador encontrado. Tenta outro nome ou limpa os filtros.
+      </div>
+    </div>
+    <small
+      ><b>G+A/90</b> indica quantos gols e assistências o jogador soma a cada 90
+      minutos em campo. Poucos minutos podem inflar essa taxa. Compare atletas
+      com tempo de jogo semelhante.</small
+    >
+    <small
+      >Uma linha por atleta e clube. Busque Caio Nobre para ver uma
+      transferência ou Ravi Nobre para encontrar dois homônimos. Os dados foram
+      gerados em Python.</small
+    >
+  </main>
+  <script>
+    const data = DATA_HERE,
+      by = (id) => document.getElementById(id),
+      norm = (s) =>
+        s
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase(),
+      cmp = (a, b) => String(a).localeCompare(String(b), "pt-BR");
+    let sort = 8,
+      dir = -1;
+    const titles = [
+      "Jogador",
+      "Clube",
+      "Divisão",
+      "Posição",
+      "Jogos",
+      "Minutos",
+      "Gols",
+      "Assistências",
+      "G+A/90",
+      "ID",
+    ];
+    titles.forEach((label, i) => {
+      let th = document.createElement("th"),
+        btn = document.createElement("button");
+      btn.onclick = () => {
+        dir = i === sort ? -dir : i < 4 ? 1 : -1;
+        sort = i;
+        render();
+      };
+      th.append(btn);
+      by("heads").append(th);
+    });
+    function clubs() {
+      const c = by("club"),
+        v = c.value;
+      c.replaceChildren(new Option("Todos", ""));
+      [
+        ...new Set(
+          data
+            .filter((r) => !by("league").value || r[2] === by("league").value)
+            .map((r) => r[1]),
+        ),
+      ]
+        .sort(cmp)
+        .forEach((n) => c.add(new Option(n, n)));
+      c.value = v;
+      if (c.selectedIndex < 0) c.selectedIndex = 0;
+    }
+    function render() {
+      let q = norm(by("q").value.trim()),
+        rows = data.filter(
+          (r) =>
+            (!by("min").checked || r[5] >= 270) &&
+            norm(r[0]).includes(q) &&
+            ["club", "league", "pos"].every(
+              (id, i) => !by(id).value || r[i + 1] === by(id).value,
+            ),
+        );
+      rows.sort((a, b) => {
+        let x = a[sort],
+          y = b[sort];
+        if (x == null || y == null) return (x == null) - (y == null);
+        return (
+          dir * (typeof x === "number" ? x - y : cmp(x, y)) ||
+          (sort === 8 ? b[5] - a[5] : 0) ||
+          cmp(a[0], b[0])
+        );
+      });
+      Array.from(by("heads").children).forEach((t, i) => {
+        t.firstChild.textContent =
+          titles[i] + (sort === i ? (dir > 0 ? " ↑" : " ↓") : "");
+        if (i === sort)
+          t.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending");
+        else t.removeAttribute("aria-sort");
+      });
+      by("count").textContent =
+        "Jogadores encontrados · " +
+        new Set(rows.map((r) => r[9])).size +
+        "   |   Registros por clube · " +
+        rows.length;
+      let frag = document.createDocumentFragment();
+      for (let row of rows) {
+        let tr = document.createElement("tr");
+        for (let [i, val] of row.entries()) {
+          let td = document.createElement("td");
+          td.textContent = i === 8 ? val.toFixed(2).replace(".", ",") : val;
+          tr.append(td);
+        }
+        frag.append(tr);
+      }
+      by("rows").replaceChildren(frag);
+      by("empty").hidden = !!rows.length;
+      document.querySelector(".wrap").scrollTop = 0;
+    }
+    by("min").onchange = render;
+    by("filters").onsubmit = (e) => e.preventDefault();
+    by("filters").oninput = (e) => {
+      if (e.target.id === "league") clubs();
+      render();
+    };
+    by("filters").onreset = () =>
+      setTimeout(() => {
+        sort = 8;
+        dir = -1;
+        clubs();
+        render();
+      }, 0);
+    clubs();
+    render();
+  </script>
+</html>
